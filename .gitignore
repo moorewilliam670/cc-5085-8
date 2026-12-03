@@ -23,3 +23,6 @@ __pycache__/
 *.log
 .env
 .env.*
+
+# Playwright smoke-test screenshots
+/shots/[0-9][0-9]-*.png

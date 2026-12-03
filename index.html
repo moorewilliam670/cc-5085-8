@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>三通供汽管网 · 工坊沙盘</title>
+<style>
+  :root {
+    --bg: #081019; --panel: #0d1926; --line: #1d2f42;
+    --ink: #cfe3f2; --dim: #8aa4b8; --ok: #7fe3a0; --warn: #ffb03a; --bad: #ff6b6b; --flow: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    padding: 12px 18px; border-bottom: 1px solid var(--line); background: #0a1520;
+    position: sticky; top: 0; z-index: 10;
+  }
+  h1 { font-size: 16px; margin: 0 12px 0 0; letter-spacing: .5px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    background: #122132; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 11px; cursor: pointer; font: inherit; font-size: 13px;
+  }
+  button:hover { border-color: #3a6f8f; }
+  button.active { background: #17364d; border-color: #4b86a8; }
+  .scenario-btn.active { background: #1c4460; }
+  main { display: grid; grid-template-columns: minmax(520px, 1.25fr) minmax(420px, 1fr); gap: 14px; padding: 14px; align-items: start; }
+  .left, .right { display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .card h2 { font-size: 13px; margin: 0 0 8px; color: var(--dim); font-weight: 600; letter-spacing: .6px; }
+  #sandbox { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .blurb { color: var(--dim); font-size: 13px; line-height: 1.55; }
+  .blurb b { color: var(--warn); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { font-size: 12px; padding: 5px 9px; border-radius: 999px; }
+  .chip.open { border-color: #2c6b4e; background: #0f2a20; }
+  .chip.closed { border-color: #6b2c2c; background: #2a1414; }
+  .gauge { display: grid; grid-template-columns: 90px 1fr 90px; gap: 8px; align-items: center; font-size: 12px; }
+  .bar { height: 10px; background: #0a1926; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0; transition: width .25s; }
+  .bar-fill.ok { background: var(--ok); } .bar-fill.warn { background: var(--warn); } .bar-fill.bad { background: var(--bad); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .stat { background: #0a1926; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .stat .k { font-size: 11px; color: var(--dim); } .stat .v { font-size: 15px; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 5px 6px; border-bottom: 1px solid #14202f; text-align: left; font-variant-numeric: tabular-nums; }
+  th { color: var(--dim); font-weight: 500; }
+  tr.done { background: #0f2a20; } tr.closed { background: #241315; color: #d8a3a3; }
+  #log-list { list-style: none; margin: 0; padding: 0; font-size: 12px; display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
+  #log-list li { background: #0a1926; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+  .log-meta { color: var(--dim); display: block; margin-top: 3px; }
+  .log-grants { color: var(--flow); display: block; margin-top: 2px; }
+  #explain { font-size: 12.5px; line-height: 1.6; display: flex; flex-direction: column; gap: 5px; }
+  .rebound { color: var(--warn); }
+  pre { background: #06101a; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 11.5px; overflow: auto; max-height: 220px; color: #a9c7dd; margin: 0; }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .focus { font-size: 12.5px; color: var(--warn); margin-top: 6px; }
+  .warehouse { font-size: 26px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>三通供汽管网 · 工坊沙盘</h1>
+  <div class="tabs" id="scenario-picker"></div>
+</header>
+<main>
+  <div class="left">
+    <div class="card">
+      <h2 id="scenario-title">—</h2>
+      <div class="blurb" id="scenario-blurb"></div>
+      <div class="focus" id="scenario-focus"></div>
+      <div class="row" id="variant-picker" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>沙盘 · 支路流量箭头</h2>
+      <canvas id="sandbox" width="900" height="560"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>结算台</h2>
+      <div class="row">
+        <button id="btn-step">下一拍</button>
+        <button id="btn-run">跑完脚本</button>
+        <button id="btn-reset">重置关卡</button>
+        <span class="hint" id="beat-note"></span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="policy-keep">保留旧段存量</button>
+        <button id="policy-immediate">立即重分区</button>
+        <span class="hint">关阀后余汽的口径</span>
+      </div>
+      <h2 style="margin-top:12px">支管阀门（点一下即动作并结算一拍）</h2>
+      <div class="row" id="valve-controls"></div>
+      <h2 style="margin-top:12px">压机夹具</h2>
+      <div class="row" id="clamp-controls"></div>
+    </div>
+
+    <div class="card">
+      <h2>可复现输入（动作脚本 + 种子）</h2>
+      <pre id="script-json"></pre>
+      <div class="row" style="margin-top:8px">
+        <label class="hint">种子 <input id="seed-input" style="width:80px;background:#06101a;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:4px 6px" readonly /></label>
+        <button id="btn-copy-script">复制脚本</button>
+        <span class="hint" id="copy-note"></span>
+      </div>
+      <div class="hint">同脚本 + 同种子 → 每拍结算与流量箭头严格一致，可用于核对。</div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <h2>仪表 · 母管</h2>
+      <div class="gauge">
+        <span>压力</span>
+        <div class="bar"><div id="gauge-pressure" class="bar-fill"></div></div>
+        <span id="gauge-pressure-num">0%</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">存量/容量</div><div class="v" id="gauge-stored">—</div></div>
+        <div class="stat"><div class="k">本拍可分</div><div class="v" id="gauge-avail">—</div></div>
+        <div class="stat"><div class="k">本拍需求</div><div class="v" id="gauge-demand">—</div></div>
+        <div class="stat"><div class="k">拍号</div><div class="v" id="gauge-beat">—</div></div>
+      </div>
+      <div class="hint" style="margin-top:8px">连通分区：<span id="gauge-partition">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>压机与夹具</h2>
+      <table>
+        <thead><tr><th>压机</th><th>夹具</th><th>分区</th><th>需求</th><th>余汽</th><th>母管</th><th>仓库</th><th>进行中</th></tr></thead>
+        <tbody id="machine-rows"></tbody>
+      </table>
+      <div class="hint" style="margin-top:8px">仓库合计（完整冲程）：<span class="warehouse" id="warehouse-total">0</span></div>
+    </div>
+
+    <div class="card">
+      <h2>支路流量箭头（本拍）</h2>
+      <table>
+        <thead><tr><th>管段</th><th>方向</th><th>阀</th><th>流量</th><th>余汽</th><th>用余汽</th></tr></thead>
+        <tbody id="arrow-rows"></tbody>
+      </table>
+      <div class="hint">流量由母管出发沿 open 路径累加；关阀段恒为 0。</div>
+    </div>
+
+    <div class="card">
+      <h2>本拍解释</h2>
+      <div id="explain"></div>
+    </div>
+
+    <div class="card">
+      <h2>结算日志（近 14 拍）</h2>
+      <ul id="log-list"></ul>
+    </div>
+  </div>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

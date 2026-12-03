@@ -65,9 +65,10 @@ try {
   check(arrowAB.some((t) => t.includes('e_ab') && !t.includes('开\t')), '跨接段有记录');
   await page.screenshot({ path: 'shots/04-cut-via-bridge.png' });
 
-  // 关跨接阀后再走一拍
+  // 第 4 拍：关跨接阀 VAB
   await page.click('#btn-step');
   await page.waitForTimeout(200);
+  // 第 5 拍：通路切断后再一拍，分区在这一拍确认 A 已断开
   await page.click('#btn-step');
   await page.waitForTimeout(200);
   const part = await page.locator('#gauge-partition').textContent();
@@ -77,9 +78,15 @@ try {
   check(arrows.some((t) => t.includes('e_ab') && (t.includes('关') || t.includes('关\t'))), '跨接阀已关');
   await page.screenshot({ path: 'shots/05-cut-done.png' });
 
-  // 重开 VA 看反弹
+  // 第 5 拍：切断后空转一拍，A 仍无汽可用
   await page.click('#btn-step');
   await page.waitForTimeout(200);
+  check((await page.locator('#gauge-beat').textContent()) === '5', '重开前已走完前 5 拍');
+
+  // 第 6 拍：重开 VA 看反弹
+  await page.click('#btn-step');
+  await page.waitForTimeout(200);
+  check((await page.locator('#gauge-beat').textContent()) === '6', '重开拍是第 6 拍');
   const rebound = await page.locator('#explain').textContent();
   check(rebound.includes('补压') || rebound.includes('压力'), '重开阀门给出补压解释');
   await page.screenshot({ path: 'shots/06-reopen-rebound.png' });

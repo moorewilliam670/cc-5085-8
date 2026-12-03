@@ -1,0 +1,115 @@
+{
+  "id": "grown-tee",
+  "header": {
+    "stored": 20,
+    "capacity": 60,
+    "inflow": 6
+  },
+  "nodes": [
+    {
+      "id": "header",
+      "kind": "source",
+      "label": "蒸汽母管"
+    },
+    {
+      "id": "n1",
+      "kind": "branch",
+      "label": "1 号支管"
+    },
+    {
+      "id": "mf",
+      "kind": "tee",
+      "label": "三通"
+    },
+    {
+      "id": "n2",
+      "kind": "branch",
+      "label": "2 号支管"
+    },
+    {
+      "id": "n3",
+      "kind": "branch",
+      "label": "3 号支管"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_head",
+      "a": "header",
+      "b": "mf",
+      "cap": 20,
+      "carry": 0
+    },
+    {
+      "id": "e1",
+      "a": "mf",
+      "b": "n1",
+      "cap": 10,
+      "carry": 0,
+      "pressureTarget": 10
+    },
+    {
+      "id": "e2",
+      "a": "mf",
+      "b": "n2",
+      "cap": 10,
+      "carry": 0,
+      "pressureTarget": 10
+    },
+    {
+      "id": "e3",
+      "a": "mf",
+      "b": "n3",
+      "cap": 10,
+      "carry": 0,
+      "pressureTarget": 10
+    }
+  ],
+  "valves": [
+    {
+      "id": "V1",
+      "edge": "e1",
+      "open": true
+    },
+    {
+      "id": "V2",
+      "edge": "e2",
+      "open": true
+    },
+    {
+      "id": "V3",
+      "edge": "e3",
+      "open": true
+    }
+  ],
+  "machines": [
+    {
+      "id": "press1",
+      "name": "压机 1",
+      "node": "n1",
+      "priority": 1,
+      "perStroke": 6,
+      "strokes": 4,
+      "clamped": true
+    },
+    {
+      "id": "press2",
+      "name": "压机 2",
+      "node": "n2",
+      "priority": 1,
+      "perStroke": 6,
+      "strokes": 4,
+      "clamped": true
+    },
+    {
+      "id": "press3",
+      "name": "压机 3",
+      "node": "n3",
+      "priority": 1,
+      "perStroke": 6,
+      "strokes": 4,
+      "clamped": true
+    }
+  ],
+  "script": []
+}

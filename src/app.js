@@ -37,7 +37,7 @@ function loadScenario(id, opts = {}) {
   const spec = structuredClone(scenario.spec);
   if (opts.policy) spec.policy = opts.policy;
   state = phase(spec);
-  beatQueue = (variant ? variant.script : scenario.script).map((b) => structuredClone(b));
+  beatQueue = (variant ? variant.script : (scenario.script ?? [])).map((b) => structuredClone(b));
   $('scenario-title').textContent = scenario.title;
   $('scenario-blurb').textContent = scenario.blurb;
   $('scenario-focus').textContent = scenario.focus ?? '';
@@ -74,7 +74,7 @@ function renderVariantPicker() {
 }
 
 function renderScriptPanel() {
-  const json = scriptJson({ ...scenario, script: variant ? variant.script : scenario.script });
+  const json = scriptJson({ ...scenario, script: variant ? variant.script : (scenario.script ?? []) });
   $('script-json').textContent = json;
   $('seed-input').value = scenario.spec.seed ?? 0;
 }
